@@ -24,20 +24,12 @@ const SEGMENT_OPTIONS = [
   { value: "Outro", label: "Outro" },
 ];
 
-const URGENCY_OPTIONS = [
-  { value: "", label: "Qual a urgência?" },
-  { value: "imediato", label: "Preciso resolver agora" },
-  { value: "30dias", label: "Nos próximos 30 dias" },
-  { value: "90dias", label: "Nos próximos 3 meses" },
-  { value: "explorando", label: "Ainda estou explorando" },
-];
-
 export const ContactForm = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "", email: "", whatsapp: "", businessType: "",
-    segment: "", urgency: "", message: "",
+    segment: "", message: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,14 +42,13 @@ export const ContactForm = () => {
         whatsapp: formData.whatsapp,
         business_type: formData.businessType,
         segment: formData.segment || null,
-        urgency: formData.urgency || null,
         message: formData.message,
         source: "website",
         status: "new",
       }]);
       if (error) throw error;
       toast({ title: "Recebi sua aplicação.", description: "Te respondo em até 24h, no WhatsApp." });
-      setFormData({ name: "", email: "", whatsapp: "", businessType: "", segment: "", urgency: "", message: "" });
+      setFormData({ name: "", email: "", whatsapp: "", businessType: "", segment: "", message: "" });
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Tenta de novo ou me chama direto no WhatsApp.";
       toast({ title: "Algo travou no envio.", description: msg, variant: "destructive" });
@@ -67,13 +58,11 @@ export const ContactForm = () => {
   };
 
   const walkaway = [
-    "Análise de mercado real — o que os grandes players do seu segmento fazem que você ainda não faz.",
-    "Rebrand estratégico — diagnóstico de logo, paleta e posicionamento nas redes.",
-    "Análise dos grandes players do segmento com oportunidades que ninguém mapeou ainda.",
-    "Insights exclusivos de oportunidade não explorada no seu nicho.",
-    "Técnicas para aumentar audiência com a metodologia ATom's.",
-    "Escopo completo do que está travando sua operação — e como resolvemos.",
-    "Faixa de prazo e investimento — sem 'depende', sem proposta aberta.",
+    "Agente ATom's entra em contato via WhatsApp em até 4 horas úteis.",
+    "Diagnóstico guiado: mapeamos onde está o gargalo real.",
+    "Plano de ação gerado automaticamente com escopo e fases.",
+    "Proposta com prazo e faixa de investimento enviada por e-mail.",
+    "Equipe ATom's valida e dá o go — você aprova ou ajusta.",
   ];
 
   return (
@@ -91,18 +80,18 @@ export const ContactForm = () => {
       <div className="container mx-auto px-6 relative">
         <div className="grid lg:grid-cols-[1fr_1.1fr] gap-16 items-start">
           <Reveal>
-            <div className="section-label mb-6">Conversa com retorno</div>
+            <div className="section-label mb-6">Uma ação. Zero fricção.</div>
             <h2 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-foreground leading-[1.02] mb-8">
-              Conta seu cenário.
+              Preencha.
               <br />
-              A ATom's volta com{" "}
-              <em className="text-primary not-italic italic">o que constrói.</em>
+              O agente{" "}
+              <em className="text-primary not-italic italic">assume daqui.</em>
             </h2>
             <p className="text-[15px] text-muted-foreground mb-8 max-w-md">
-              Se o seu caso couber, a ATom's te manda arquitetura e faixa de preço em <span className="text-foreground/90">24h</span>. Se não couber, a gente diz direto e indica quem resolve.
+              Após o envio, um agente ATom's entra em contato, faz o diagnóstico do seu negócio e monta uma proposta com prazo e investimento — tudo antes de você falar com qualquer humano.
             </p>
             <StaggerGroup stagger={0.1} className="space-y-2.5 max-w-md">
-              <div className="section-label mb-3">O que você recebe:</div>
+              <div className="section-label mb-3">O que acontece depois:</div>
               {walkaway.map((w) => (
                 <motion.div
                   key={w}
@@ -129,7 +118,7 @@ export const ContactForm = () => {
                 value={formData.whatsapp}
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                 className="bg-background/40 border-border rounded-sm h-11 focus:border-primary" />
-              <Input type="email" placeholder="E-mail — pra eu te mandar a arquitetura"
+              <Input required type="email" placeholder="E-mail — pra eu te mandar a arquitetura"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="bg-background/40 border-border rounded-sm h-11 focus:border-primary" />
@@ -137,26 +126,15 @@ export const ContactForm = () => {
                 value={formData.businessType}
                 onChange={(e) => setFormData({ ...formData, businessType: e.target.value })}
                 className="bg-background/40 border-border rounded-sm h-11 focus:border-primary" />
-              <div className="grid grid-cols-2 gap-3">
-                <select
-                  value={formData.segment}
-                  onChange={(e) => setFormData({ ...formData, segment: e.target.value })}
-                  className="bg-background/40 border border-border rounded-sm h-11 px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
-                >
-                  {SEGMENT_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value} className="bg-background">{o.label}</option>
-                  ))}
-                </select>
-                <select
-                  value={formData.urgency}
-                  onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
-                  className="bg-background/40 border border-border rounded-sm h-11 px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
-                >
-                  {URGENCY_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value} className="bg-background">{o.label}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={formData.segment}
+                onChange={(e) => setFormData({ ...formData, segment: e.target.value })}
+                className="w-full bg-background/40 border border-border rounded-sm h-11 px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+              >
+                {SEGMENT_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value} className="bg-background">{o.label}</option>
+                ))}
+              </select>
               <Textarea required placeholder="Me conta em 3 linhas: o que sua empresa faz, qual o gargalo, e o que você já tentou"
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -168,10 +146,10 @@ export const ContactForm = () => {
                 strength={0.2}
                 className="w-full bg-primary text-primary-foreground py-3.5 text-sm font-medium rounded-sm tracking-wide transition disabled:opacity-60 shadow-glow btn-glow"
               >
-                {loading ? "Enviando..." : "Quero minha análise de aplicação"}
+                {loading ? "Enviando..." : "Iniciar meu diagnóstico"}
               </MagneticButton>
-              <p className="text-[11px] text-muted-foreground/70 text-center pt-2">
-                Seus dados ficam comigo. Sem newsletter, sem CRM compartilhado.
+              <p className="text-[11px] text-muted-foreground/70 text-center pt-2 leading-relaxed">
+                Seus dados são usados exclusivamente para o diagnóstico. Não compartilhamos com terceiros — conforme a LGPD.
               </p>
             </form>
           </Reveal>

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { scrollToId } from "@/lib/animations/scroll";
 import { EASE } from "@/lib/animations/easings";
+import { MiniAtom } from "@/components/motion/MiniAtom";
 
 export const Header = () => {
   const [open, setOpen] = useState(false);
@@ -22,11 +23,11 @@ export const Header = () => {
     setOpen(false);
   };
 
-  const links: { id: string; label: string; href?: string }[] = [
-    { id: "solucoes", label: "Soluções", href: "/solucoes" },
-    { id: "metodologia", label: "O método" },
-    { id: "problema", label: "A ATom's" },
-    { id: "sobre", label: "Quem somos" },
+  const links: { id: string; label: string; to?: string }[] = [
+    { id: "tese", label: "A tese" },
+    { id: "ecossistema", label: "Ecossistema" },
+    { id: "solucoes", label: "Soluções", to: "/solucoes" },
+    { id: "contato", label: "Contato" },
   ];
 
   return (
@@ -41,16 +42,20 @@ export const Header = () => {
           style={{ height, backgroundColor: bg }}
           className="glass-highlight rounded-md flex items-center justify-between px-5 backdrop-blur-2xl border border-[hsl(var(--glass-border))]"
         >
-          <Link to="/" className="font-serif text-xl text-foreground tracking-tight">
-            ATom's
+          <Link
+            to="/"
+            className="font-display text-[13px] font-semibold uppercase text-foreground tracking-[0.18em] flex items-center gap-2.5"
+          >
+            <MiniAtom size={26} />
+            André Tomaz
           </Link>
 
           <nav className="hidden md:flex items-center gap-8">
             {links.map((l) =>
-              l.href ? (
+              l.to ? (
                 <Link
                   key={l.id}
-                  to={l.href}
+                  to={l.to}
                   className="group relative text-[13px] text-muted-foreground hover:text-foreground transition-colors py-1"
                 >
                   {l.label}
@@ -75,7 +80,7 @@ export const Header = () => {
             whileTap={{ scale: 0.97 }}
             className={`hidden md:inline-flex text-[13px] bg-primary text-primary-foreground px-4 py-2 rounded-sm font-medium transition ${scrolled ? "shadow-glow" : ""}`}
           >
-            Falar com a ATom's
+            Falar comigo
           </motion.button>
 
           <button
@@ -97,10 +102,10 @@ export const Header = () => {
               className="md:hidden mt-2 glass glass-highlight rounded-md p-4 flex flex-col gap-3"
             >
               {links.map((l) =>
-                l.href ? (
+                l.to ? (
                   <Link
                     key={l.id}
-                    to={l.href}
+                    to={l.to}
                     onClick={() => setOpen(false)}
                     className="text-left text-sm text-muted-foreground hover:text-foreground py-2"
                   >
@@ -120,7 +125,7 @@ export const Header = () => {
                 onClick={() => goTo("contato")}
                 className="text-[13px] bg-primary text-primary-foreground px-4 py-2 rounded-sm font-medium"
               >
-                Falar com a ATom's
+                Falar comigo
               </button>
             </motion.div>
           )}

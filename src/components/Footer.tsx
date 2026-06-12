@@ -1,57 +1,123 @@
-import { Instagram, MessageCircle, Github, Linkedin } from "lucide-react";
-import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Instagram, Linkedin } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/animations/easings";
 
-const ICON_LINKS = [
-  { href: "https://github.com/", label: "GitHub", Icon: Github },
-  { href: "https://www.linkedin.com/", label: "LinkedIn", Icon: Linkedin },
-  { href: "https://www.instagram.com/atoms_/", label: "Instagram", Icon: Instagram },
-  { href: "https://wa.me/5564992698259", label: "WhatsApp", Icon: MessageCircle },
+const SOCIAL = [
+  { href: "https://www.linkedin.com/in/andre-luiz-tomaz-358a4292/", label: "LinkedIn", Icon: Linkedin },
+  { href: "https://www.instagram.com/andretomazsd/", label: "Instagram", Icon: Instagram },
 ];
 
+const VENTURES = ["ATOMS", "ACE", "EstúdioLooks"];
+
 export const Footer = () => {
+  const reduce = useReducedMotion();
+
   return (
-    <motion.footer
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      className="hairline"
-    >
-      <div className="container mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-5 text-xs text-muted-foreground/70">
-          <span>© {new Date().getFullYear()} ATom's · Sistemas que Pensam</span>
-          <Link
-            to="/manifesto"
-            className="hover:text-primary transition-colors duration-200"
+    <footer className="relative pt-16 pb-10">
+      {/* Hairline central */}
+      <motion.div
+        aria-hidden
+        className="absolute top-0 inset-x-0 origin-center"
+        style={{ height: "0.5px", background: "hsl(var(--border))" }}
+        initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.4, ease: EASE.expoInOut }}
+      />
+
+      <div className="container mx-auto px-6 max-w-5xl">
+
+        {/* Topo — identidade + redes */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 mb-12">
+
+          {/* Assinatura */}
+          <motion.div
+            initial={reduce ? undefined : { opacity: 0, y: 16 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.1, ease: EASE.expoOut }}
           >
-            Manifesto
-          </Link>
-          <Link
-            to="/blog"
-            className="hover:text-primary transition-colors duration-200"
+            <p className="font-serif text-[18px] text-foreground/90 tracking-[-0.01em] mb-1">
+              André Tomaz
+            </p>
+            <p className="text-[11px] tracking-[0.18em] uppercase text-primary/50 font-medium">
+              Arquiteto de Sistemas
+            </p>
+          </motion.div>
+
+          {/* Ventures */}
+          <motion.div
+            initial={reduce ? undefined : { opacity: 0, y: 16 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2, ease: EASE.expoOut }}
+            className="flex flex-col gap-1.5"
           >
-            Blog
-          </Link>
+            <p className="text-[9px] tracking-[0.22em] uppercase text-muted-foreground/35 font-medium mb-1">
+              Empresas
+            </p>
+            {VENTURES.map((v) => (
+              <span
+                key={v}
+                className="text-[12px] text-muted-foreground/45 font-light tracking-wide hover:text-primary/70 transition-colors duration-300 cursor-default"
+              >
+                {v}
+              </span>
+            ))}
+          </motion.div>
+
+          {/* Social */}
+          <motion.div
+            initial={reduce ? undefined : { opacity: 0, y: 16 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE.expoOut }}
+            className="flex flex-col gap-2"
+          >
+            <p className="text-[9px] tracking-[0.22em] uppercase text-muted-foreground/35 font-medium mb-1">
+              Redes
+            </p>
+            {SOCIAL.map(({ href, label, Icon }) => (
+              <motion.a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 text-[12px] text-muted-foreground/45 font-light hover:text-primary/80 transition-colors duration-300 group"
+                whileHover={{ x: 3 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {label}
+              </motion.a>
+            ))}
+          </motion.div>
+
         </div>
-        <div className="flex items-center gap-5">
-          {ICON_LINKS.map(({ href, label, Icon }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              whileHover={{ y: -2, color: "hsl(38 33% 70%)" }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="text-muted-foreground transition"
-            >
-              <Icon className="w-4 h-4" />
-            </motion.a>
-          ))}
-          <span className="text-xs text-muted-foreground/70">Brasil</span>
-        </div>
+
+        {/* Divisor */}
+        <motion.div
+          aria-hidden
+          className="w-full origin-left mb-6"
+          style={{ height: "0.5px", background: "hsl(var(--border) / 0.5)" }}
+          initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.0, ease: EASE.expoOut }}
+        />
+
+        {/* Base — copyright */}
+        <motion.p
+          initial={reduce ? undefined : { opacity: 0 }}
+          whileInView={reduce ? undefined : { opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.4, ease: EASE.expoOut }}
+          className="text-[10px] text-muted-foreground/30 font-light tracking-wide"
+        >
+          © {new Date().getFullYear()} André Tomaz · Todos os direitos reservados
+        </motion.p>
+
       </div>
-    </motion.footer>
+    </footer>
   );
 };

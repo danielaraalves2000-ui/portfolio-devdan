@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, HTMLAttributes } from 'react';
+import React, { useEffect, useRef, HTMLAttributes } from 'react';
 
 const cn = (...classes: (string | undefined | null | false)[]) =>
   classes.filter(Boolean).join(' ');
@@ -20,34 +20,91 @@ interface CircularGalleryProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
-  ({ items, className, radius = 520, autoRotateSpeed = 0.08, onItemClick, ...props }, ref) => {
+  ({ items, className, radius = 480, autoRotateSpeed = 0.06, onItemClick, ...props }, ref) => {
     const rotationRef = useRef(0);
     const velocityRef = useRef(0);
     const isDraggingRef = useRef(false);
-    const didDragRef = useRef(false); // distingue clique de drag
+    const didDragRef = useRef(false);
     const lastXRef = useRef(0);
     const rafRef = useRef<number | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const [, forceRender] = useState(0);
+    const ringRef = useRef<HTMLDivElement>(null);
+    // one ref per card slot
+    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const hintRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-      const loop = () => {
-        if (!isDraggingRef.current) {
-          velocityRef.current *= 0.95;
-          if (Math.abs(velocityRef.current) < 0.01) {
-            velocityRef.current = 0;
-            rotationRef.current -= autoRotateSpeed;
+    const anglePerItem = 360 / items.length;
+
+    // Coverflow billboardado: cards percorrem o arco mas sempre encaram o
+    // usuário (sem rotateY no próprio card) — texto fica nítido, sem foreshortening.
+    const applyTransforms = () => {
+      const rot = rotationRef.current;
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const itemAngle = i * anglePerItem;
+        // ângulo relativo -180..180
+        let rel = (itemAngle + rot) % 360;
+        if (rel > 180) rel -= 360;
+        if (rel < -180) rel += 360;
+        const rad = (rel * Math.PI) / 180;
+
+        const x = Math.sin(rad) * radius;
+        const z = Math.cos(rad) * radius; // frente = +radius
+        const depth = (z + radius) / (2 * radius); // 0 atrás .. 1 frente
+
+        const norm = Math.abs(rel);
+        const isFront = norm < 30;
+        const scale = 0.68 + depth * 0.32;
+        const opacity = Math.max(0.12, depth * depth);
+
+        // translateZ traz a frente para z=0 (plano de foco nítido)
+        card.style.transform =
+          `translate(-50%, -50%) translateX(${x}px) translateZ(${z - radius}px) scale(${scale})`;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(Math.round(z + radius));
+
+        const inner = card.firstElementChild as HTMLElement | null;
+        if (inner) {
+          if (isFront) {
+            inner.style.borderColor = 'hsl(38 33% 70% / 0.4)';
+            inner.style.boxShadow = '0 0 40px hsl(38 33% 70% / 0.18)';
+            inner.style.cursor = 'pointer';
           } else {
-            rotationRef.current += velocityRef.current;
+            inner.style.borderColor = 'hsl(38 33% 70% / 0.1)';
+            inner.style.boxShadow = '0 8px 32px rgba(0,0,0,0.6)';
+            inner.style.cursor = 'grab';
+          }
+          const hint = inner.querySelector<HTMLElement>('[data-hint]');
+          if (hint) hint.style.display = isFront ? 'block' : 'none';
+        }
+      });
+    };
+
+    // RAF loop — only DOM writes, no React setState
+    useEffect(() => {
+      let lastTime = 0;
+      const loop = (ts: number) => {
+        const dt = Math.min((ts - lastTime) / 16.67, 3); // cap at 3x delta
+        lastTime = ts;
+
+        if (!isDraggingRef.current) {
+          velocityRef.current *= Math.pow(0.92, dt);
+          if (Math.abs(velocityRef.current) < 0.005) {
+            velocityRef.current = 0;
+            rotationRef.current -= autoRotateSpeed * dt;
+          } else {
+            rotationRef.current += velocityRef.current * dt;
           }
         }
-        forceRender(r => r + 1);
+        applyTransforms();
         rafRef.current = requestAnimationFrame(loop);
       };
       rafRef.current = requestAnimationFrame(loop);
       return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-    }, [autoRotateSpeed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [autoRotateSpeed, items.length]);
 
+    // Input handlers
     useEffect(() => {
       const el = containerRef.current;
       if (!el) return;
@@ -59,21 +116,18 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
         velocityRef.current = 0;
         el.style.cursor = 'grabbing';
       };
-
       const onMouseMove = (e: MouseEvent) => {
         if (!isDraggingRef.current) return;
         const dx = e.clientX - lastXRef.current;
         if (Math.abs(dx) > 3) didDragRef.current = true;
-        velocityRef.current = dx * 0.3;
-        rotationRef.current += dx * 0.3;
+        velocityRef.current = dx * 0.25;
+        rotationRef.current += dx * 0.25;
         lastXRef.current = e.clientX;
       };
-
       const onMouseUp = () => {
         isDraggingRef.current = false;
         el.style.cursor = 'grab';
       };
-
       const onTouchStart = (e: TouchEvent) => {
         isDraggingRef.current = true;
         didDragRef.current = false;
@@ -84,8 +138,8 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
         if (!isDraggingRef.current) return;
         const dx = e.touches[0].clientX - lastXRef.current;
         if (Math.abs(dx) > 3) didDragRef.current = true;
-        velocityRef.current = dx * 0.3;
-        rotationRef.current += dx * 0.3;
+        velocityRef.current = dx * 0.25;
+        rotationRef.current += dx * 0.25;
         lastXRef.current = e.touches[0].clientX;
       };
       const onTouchEnd = () => { isDraggingRef.current = false; };
@@ -108,9 +162,6 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
       };
     }, []);
 
-    const anglePerItem = 360 / items.length;
-    const rotation = rotationRef.current;
-
     return (
       <div
         ref={(node) => {
@@ -121,95 +172,91 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
         role="region"
         aria-label="Galeria de casos"
         className={cn('relative w-full h-full flex items-center justify-center select-none', className)}
-        style={{ perspective: '2000px' }}
+        style={{ perspective: '2200px' }}
         {...props}
       >
+        {/* Plano dos cards — billboard, sem rotação 3D no card (texto nítido) */}
         <div
+          ref={ringRef}
           className="relative w-full h-full"
-          style={{ transform: `rotateY(${rotation}deg)`, transformStyle: 'preserve-3d' }}
+          style={{ transformStyle: 'preserve-3d' }}
         >
           {items.map((item, i) => {
-            const itemAngle = i * anglePerItem;
-            const relativeAngle = (itemAngle + rotation % 360 + 360) % 360;
-            const normalizedAngle = Math.abs(relativeAngle > 180 ? 360 - relativeAngle : relativeAngle);
-            const opacity = Math.max(0.2, 1 - normalizedAngle / 180);
-            // card da frente: normalizedAngle < 30
-            const isFront = normalizedAngle < 30;
-
             return (
               <div
                 key={item.label}
-                className="absolute w-[260px] h-[360px]"
+                ref={(el) => { cardRefs.current[i] = el; }}
+                className="absolute w-[240px] h-[340px] left-1/2 top-1/2"
                 style={{
-                  transform: `rotateY(${itemAngle}deg) translateZ(${radius}px)`,
-                  left: '50%', top: '50%',
-                  marginLeft: '-130px', marginTop: '-180px',
-                  opacity,
-                  transition: 'opacity 0.2s linear',
+                  transform: 'translate(-50%, -50%)',
+                  willChange: 'transform, opacity',
+                  backfaceVisibility: 'hidden',
                 }}
                 onClick={() => {
                   if (!didDragRef.current && onItemClick) onItemClick(i);
                 }}
               >
-                <div className={cn(
-                  "relative w-full h-full rounded-sm overflow-hidden border bg-[hsl(0,0%,5%)] backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.6)] group transition-all duration-300",
-                  isFront
-                    ? "border-primary/40 shadow-[0_0_40px_hsl(38_33%_70%/0.18)] cursor-pointer"
-                    : "border-primary/10 cursor-grab"
-                )}>
-                  {/* Gold grid background */}
-                  <div className="absolute inset-0"
-                    style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='hsl(38 33%25 70%25 / 0.07)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e\")" }}
+                {/* Inner card — border/shadow updated via DOM */}
+                <div
+                  className="relative w-full h-full rounded-sm overflow-hidden border bg-[hsl(0,0%,5%)] shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+                  style={{
+                    borderColor: 'hsl(38 33% 70% / 0.1)',
+                    willChange: 'box-shadow',
+                    backfaceVisibility: 'hidden',
+                    WebkitFontSmoothing: 'antialiased',
+                    transform: 'translateZ(0)',
+                  }}
+                >
+                  {/* Grid bg */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='hsl(38 33%25 70%25 / 0.06)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e\")" }}
                   />
-                  {/* Radial glow */}
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_30%,hsl(38_55%_55%/0.12),transparent_65%)]" />
+                  {/* Glow */}
+                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_30%_20%,hsl(38_55%_55%/0.10),transparent_60%)]" />
                   {/* Top hairline */}
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-                  {/* Number — pequeno, discreto */}
-                  <div className="absolute top-4 right-4 font-serif text-xs text-primary/25 font-bold leading-none select-none tracking-widest">
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent pointer-events-none" />
+
+                  {/* Number */}
+                  <div className="absolute top-3 right-3 font-serif text-[10px] text-primary/20 font-bold select-none tracking-widest">
                     {String(i + 1).padStart(2, '0')}
                   </div>
+
                   {/* Content */}
-                  <div className="absolute inset-0 flex flex-col p-5 gap-3">
-                    {/* Header */}
+                  <div className="absolute inset-0 flex flex-col p-4 gap-2.5">
                     <div>
-                      <div className="w-6 h-px bg-primary/50 mb-3" />
-                      <div className="text-[8px] tracking-[0.2em] uppercase text-primary/60 font-semibold mb-1">{item.sector}</div>
-                      <h3 className="font-serif text-base text-foreground leading-tight">{item.label}</h3>
+                      <div className="w-5 h-px bg-primary/40 mb-2.5" />
+                      <div className="text-[8px] tracking-[0.18em] uppercase text-primary/55 font-semibold mb-1">{item.sector}</div>
+                      <h3 className="font-serif text-[15px] text-foreground leading-tight">{item.label}</h3>
                     </div>
 
-                    {/* Metrics */}
                     {item.metrics && (
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-2 gap-1">
                         {item.metrics.map((m) => (
-                          <div key={m.label} className="bg-primary/5 border border-primary/10 rounded-sm px-2 py-1.5">
-                            <div className="font-serif text-base text-primary leading-none">{m.value}</div>
-                            <div className="text-[8px] text-muted-foreground/60 mt-0.5 leading-tight">{m.label}</div>
+                          <div key={m.label} className="bg-primary/[0.04] border border-primary/[0.08] rounded-sm px-2 py-1.5">
+                            <div className="font-serif text-[14px] text-primary leading-none">{m.value}</div>
+                            <div className="text-[7px] text-muted-foreground/55 mt-0.5 leading-tight">{m.label}</div>
                           </div>
                         ))}
                       </div>
                     )}
 
-                    {/* Features */}
                     {item.features && (
                       <ul className="space-y-1 flex-1">
                         {item.features.map((f) => (
-                          <li key={f} className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70 leading-snug">
-                            <span className="text-primary/50 mt-px shrink-0">—</span>
+                          <li key={f} className="flex items-start gap-1.5 text-[8px] text-muted-foreground/65 leading-snug">
+                            <span className="text-primary/40 mt-px shrink-0">—</span>
                             {f}
                           </li>
                         ))}
                       </ul>
                     )}
 
-                    {/* Result */}
-                    <div className="border-t border-primary/10 pt-2 mt-auto">
-                      <p className="text-[9px] text-primary/60 leading-snug">{item.result}</p>
-                      {isFront && (
-                        <div className="text-[8px] tracking-widest uppercase text-primary/50 mt-1.5">
-                          ver detalhes →
-                        </div>
-                      )}
+                    <div className="border-t border-primary/[0.08] pt-1.5 mt-auto">
+                      <p className="text-[8px] text-primary/55 leading-snug">{item.result}</p>
+                      <div data-hint style={{ display: 'none' }} className="text-[7px] tracking-widest uppercase text-primary/45 mt-1">
+                        ver detalhes →
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -218,7 +265,10 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
           })}
         </div>
 
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] tracking-widest uppercase text-muted-foreground/35 pointer-events-none">
+        <div
+          ref={hintRef}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] tracking-widest uppercase text-muted-foreground/30 pointer-events-none"
+        >
           ← arraste para girar →
         </div>
       </div>

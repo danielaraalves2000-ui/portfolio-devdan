@@ -49,11 +49,18 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      fontFamily: {
+        sans:    ["Space Grotesk", "system-ui", "sans-serif"],
+        serif:   ["Cormorant Garamond", "Georgia", "serif"],
+        body:    ["Space Grotesk", "system-ui", "sans-serif"],
+        impact:  ["Cormorant Garamond", "Georgia", "serif"],
+        display: ["Space Grotesk", "system-ui", "sans-serif"],
+      },
       backgroundImage: {
         'gradient-primary': 'var(--gradient-primary)',
         'gradient-hero': 'var(--gradient-hero)',
         'gradient-accent': 'var(--gradient-accent)',
-        'grid': "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='rgb(200 184 154 / 0.06)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e\")",
+        'grid': "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='rgb(200 133 46 / 0.05)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e\")",
       },
       boxShadow: {
         'glow': 'var(--shadow-glow)',

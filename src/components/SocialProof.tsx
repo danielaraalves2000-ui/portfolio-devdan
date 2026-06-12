@@ -3,9 +3,9 @@ import { CountUp } from "@/components/motion/CountUp";
 
 export const SocialProof = () => {
   const stats: { value: number; label: string; suffix?: string }[] = [
-    { value: 24, label: "Cobertura", suffix: "h" },
-    { value: 8, label: "Sub-agentes ativos", suffix: "+" },
-    { value: 0, label: "Ligação perdida" },
+    { value: 70, label: "agendamentos por dia", suffix: "+" },
+    { value: 24, label: "horas de atendimento", suffix: "h" },
+    { value: 0, label: "contratações necessárias" },
   ];
 
   return (
@@ -15,15 +15,16 @@ export const SocialProof = () => {
             <Reveal>
               <div className="section-label mb-4">Diferencial</div>
               <h2 className="font-serif text-3xl sm:text-5xl text-foreground leading-tight mb-4">
-                Imagine abrir o relatório de segunda-feira e ver que sua empresa <em className="text-primary not-italic italic">vendeu, atendeu e cobrou — sem ninguém trabalhar no fim de semana.</em>
+                Enquanto você dorme, seu agente ATom's atende, agenda e qualifica —{" "}
+                <em className="text-primary not-italic italic">em português, inglês ou espanhol, sem parar.</em>
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="text-[15px] text-muted-foreground leading-relaxed mb-4">
-                Seus concorrentes vão continuar dependendo de equipe para cada processo. Você pode operar diferente — com agentes de IA integrados que não descansam, não esquecem e não erram por cansaço.
+                70 agendamentos por dia, a qualquer hora, em qualquer idioma — sem contratar mais uma pessoa. Seu agente nunca deixa cliente sem resposta, nunca esquece um follow-up e nunca pede folga.
               </p>
               <p className="text-[15px] text-muted-foreground leading-relaxed">
-                Isso não é visão de futuro. É o que a ATom's entrega — com sistema em produção, integrado ao seu negócio real.
+                Isso não é automação de botão. É um agente com raciocínio integrado ao seu calendário, CRM e WhatsApp — operando sua captação enquanto você foca no que só você pode fazer.
               </p>
             </Reveal>
 

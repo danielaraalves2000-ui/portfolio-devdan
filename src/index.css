@@ -2,61 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design system: Daniel Alves — Engenheiro de IA Aplicada.
-   Luxury black + gold + liquid glass. All colors in HSL. */
+/* Design system: André Tomaz — Arquiteto de Sistemas.
+   Obsidiana + Âmbar + Pergaminho. All colors in HSL. */
 
 @layer base {
   :root {
-    --background: 0 0% 4%;             /* #0a0a0a */
-    --foreground: 36 21% 92%;          /* #f0ede8 */
+    --background: 240 3% 5%;           /* Obsidiana #0B0B0C */
+    --foreground: 40 33% 89%;          /* Pergaminho #EDE7DB */
 
-    --card: 0 0% 7%;
-    --card-foreground: 36 21% 92%;
+    --card: 240 3% 9%;                 /* Grafite #16161A */
+    --card-foreground: 40 33% 89%;
 
-    --popover: 0 0% 7%;
-    --popover-foreground: 36 21% 92%;
+    --popover: 240 3% 9%;
+    --popover-foreground: 40 33% 89%;
 
-    --primary: 38 33% 70%;             /* gold #c8b89a */
-    --primary-foreground: 0 0% 4%;
-    --primary-glow: 42 55% 60%;
+    --primary: 34 63% 48%;             /* Âmbar #C8852E */
+    --primary-foreground: 240 3% 5%;
+    --primary-glow: 36 70% 59%;        /* Âmbar claro #E0A24E */
 
-    --secondary: 0 0% 10%;
-    --secondary-foreground: 36 21% 92%;
+    --secondary: 240 3% 12%;
+    --secondary-foreground: 40 33% 89%;
 
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 53%;      /* #888 */
+    --muted: 240 3% 12%;
+    --muted-foreground: 240 2% 62%;    /* Aço #9C9CA0 — WCAG AA */
 
-    --accent: 38 33% 70%;              /* gold */
-    --accent-foreground: 0 0% 4%;
+    --accent: 34 63% 48%;              /* Âmbar */
+    --accent-foreground: 240 3% 5%;
 
     --destructive: 0 70% 55%;
-    --destructive-foreground: 36 21% 92%;
+    --destructive-foreground: 40 33% 89%;
 
-    --border: 0 0% 12%;                /* #1e1e1e */
-    --input: 0 0% 10%;
-    --ring: 38 33% 70%;
+    --border: 240 3% 14%;              /* borda sutil */
+    --input: 240 3% 12%;
+    --ring: 34 63% 48%;
 
     --radius: 0.25rem;
 
     /* Glass tokens */
-    --glass-bg: 0 0% 7% / 0.55;
-    --glass-bg-strong: 0 0% 9% / 0.78;
-    --glass-border: 38 33% 70% / 0.12;
-    --glass-highlight: 38 40% 80% / 0.18;
+    --glass-bg: 240 3% 9% / 0.55;
+    --glass-bg-strong: 240 3% 11% / 0.78;
+    --glass-border: 34 63% 48% / 0.12;
+    --glass-highlight: 36 70% 59% / 0.18;
     --glass-shadow: 0 0% 0% / 0.6;
 
     /* Gradientes */
-    --gradient-primary: linear-gradient(135deg, hsl(38 33% 70%), hsl(42 55% 60%));
-    --gradient-accent: linear-gradient(90deg, hsl(38 33% 70%), hsl(42 55% 60%));
-    --gradient-hero: radial-gradient(ellipse at top, hsl(38 33% 70% / 0.08), transparent 60%),
-      radial-gradient(ellipse at bottom right, hsl(42 55% 50% / 0.06), transparent 55%),
-      linear-gradient(180deg, hsl(0 0% 4%), hsl(0 0% 5%));
-    --gradient-mesh: radial-gradient(at 20% 30%, hsl(38 33% 70% / 0.07) 0px, transparent 50%),
-      radial-gradient(at 80% 20%, hsl(42 55% 60% / 0.05) 0px, transparent 50%),
-      radial-gradient(at 70% 80%, hsl(38 33% 70% / 0.05) 0px, transparent 50%);
+    --gradient-primary: linear-gradient(135deg, hsl(34 63% 48%), hsl(36 70% 59%));
+    --gradient-accent: linear-gradient(90deg, hsl(34 63% 48%), hsl(36 70% 59%));
+    --gradient-hero: radial-gradient(ellipse at top, hsl(34 63% 48% / 0.07), transparent 60%),
+      radial-gradient(ellipse at bottom right, hsl(36 70% 59% / 0.05), transparent 55%),
+      linear-gradient(180deg, hsl(240 3% 5%), hsl(240 3% 6%));
+    --gradient-mesh: radial-gradient(at 20% 30%, hsl(34 63% 48% / 0.06) 0px, transparent 50%),
+      radial-gradient(at 80% 20%, hsl(36 70% 59% / 0.04) 0px, transparent 50%),
+      radial-gradient(at 70% 80%, hsl(34 63% 48% / 0.04) 0px, transparent 50%);
 
     /* Shadows */
-    --shadow-glow: 0 0 60px hsl(38 33% 70% / 0.25);
+    --shadow-glow: 0 0 60px hsl(34 63% 48% / 0.30);
     --shadow-card: 0 20px 50px -20px hsl(0 0% 0% / 0.8);
     --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.55), inset 0 1px 0 hsl(var(--glass-highlight));
 
@@ -66,15 +66,28 @@
 
 @layer base {
   * { @apply border-border; }
-  html { font-family: 'Barlow', system-ui, sans-serif; }
+  html { font-family: 'Space Grotesk', system-ui, sans-serif; }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Barlow', system-ui, sans-serif;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
     background-image: var(--gradient-mesh);
     background-attachment: fixed;
     font-weight: 300;
   }
-  .font-serif { font-family: 'Merriweather', serif; letter-spacing: -0.02em; }
+  /* Grain overlay — adds tactile depth, eliminates flat-digital look */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.032;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: overlay;
+  }
+  .font-serif   { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.025em; }
+  .font-impact  { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.04em; font-weight: 700; }
+  .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
 }
 
 @layer components {

@@ -1,225 +1,353 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { scrollToId } from "@/lib/animations/scroll";
-import { TextSplit } from "@/components/motion/TextSplit";
 import { EASE } from "@/lib/animations/easings";
-import { Send, MessageSquare, Users, TrendingDown, Banknote, BarChart2 } from "lucide-react";
-import { GoldParticles } from "@/components/motion/GoldParticles";
-import { DottedSurface } from "@/components/ui/dotted-surface";
-import { VideoModal } from "@/components/VideoModal";
+import { DottedSurfaceHero } from "@/components/ui/dotted-surface-hero";
+import { UrbanGrid } from "@/components/motion/UrbanGrid";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ArrowDown } from "lucide-react";
+import { MiniAtom } from "@/components/motion/MiniAtom";
+
+const GOLD = "hsl(38 52% 62%)";
+
+const offsetTopWithin = (el: HTMLElement, ancestor: HTMLElement) => {
+  let top = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== ancestor) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
+};
+
+type GlintEmProps = {
+  children: string;
+  reduce: boolean;
+  underlineDelay: number;
+};
+
+/** <em> dourado com sublinhado que se desenha + uma única passada de luz (glint 1 de 3). */
+const GlintEm = ({ children, reduce, underlineDelay }: GlintEmProps) => (
+  <motion.em
+    className="relative inline-block italic font-light"
+    style={{
+      backgroundColor: GOLD,
+      backgroundImage: `linear-gradient(105deg, ${GOLD} 40%, hsl(45 70% 88%) 50%, ${GOLD} 60%)`,
+      backgroundSize: "250% 100%",
+      backgroundRepeat: "no-repeat",
+      WebkitBackgroundClip: "text",
+      backgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+    }}
+    initial={{ backgroundPosition: "200% 0%" }}
+    animate={{ backgroundPosition: reduce ? "200% 0%" : "-50% 0%" }}
+    transition={{ duration: 1.8, delay: 1.4, ease: EASE.sineInOut }}
+  >
+    {children}
+    <svg
+      aria-hidden
+      className="absolute bottom-0 left-0 w-full overflow-visible"
+      style={{ height: "0.06em" }}
+      viewBox="0 0 100 2"
+      preserveAspectRatio="none"
+      fill="none"
+    >
+      <motion.line
+        x1={0}
+        y1={1}
+        x2={100}
+        y2={1}
+        stroke="hsl(38 33% 70% / 0.45)"
+        strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
+        initial={{ pathLength: reduce ? 1 : 0 }}
+        animate={{ pathLength: 1 }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : { duration: 0.6, ease: EASE.expoOut, delay: underlineDelay }
+        }
+      />
+    </svg>
+  </motion.em>
+);
 
 export const Hero = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [inputValue, setInputValue] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [aiResponse, setAiResponse] = useState("");
-  const [videoOpen, setVideoOpen] = useState(false);
+  const eyebrowRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
-  const handlePromptSubmit = (promptText: string) => {
-    if (!promptText.trim()) return;
-    setIsProcessing(true);
-    setAiResponse("");
-    setTimeout(() => {
-      setIsProcessing(false);
-      if (promptText.toLowerCase().includes("atendimento") || promptText.toLowerCase().includes("vendas")) {
-        setAiResponse("A ATom's ativa o Agente de Atendimento & Vendas integrado ao WhatsApp Cloud para qualificar e fechar leads 24/7.");
-      } else if (promptText.toLowerCase().includes("cobran") || promptText.toLowerCase().includes("financeiro")) {
-        setAiResponse("A ATom's recomenda o Agente Financeiro: emite Pix/Stripe, cobra inadimplentes e concilia tudo automaticamente.");
-      } else {
-        setAiResponse("Diagnóstico iniciado. A ATom's pode automatizar este processo ponta a ponta dentro da sua Arquitetura Operacional.");
-      }
-      // Abre o vídeo imersivo após exibir a resposta
-      setTimeout(() => setVideoOpen(true), 900);
-    }, 1500);
-  };
+  const reduce = !!useReducedMotion();
+  const [coarse] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
+  const still = reduce || coarse;
+
+  const [tickTops, setTickTops] = useState<number[] | null>(null);
+
+  useLayoutEffect(() => {
+    const compute = () => {
+      const section = sectionRef.current;
+      const eyebrow = eyebrowRef.current;
+      const cta = ctaRef.current;
+      if (!section || !eyebrow || !cta) return;
+      setTickTops([
+        offsetTopWithin(eyebrow, section) + eyebrow.offsetHeight / 2,
+        offsetTopWithin(cta, section) + cta.offsetHeight / 2,
+      ]);
+    };
+    compute();
+    if (document.fonts) document.fonts.ready.then(() => compute());
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, []);
+
+  // Êxodo scrubado — duas velocidades opostas = profundidade ao sair
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const textOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.3]);
+  const surfaceY = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const surfaceOpacity = useTransform(scrollYProgress, [0, 1], [0.5, 0.15]);
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, -60]);
+
+  const goEcossistema = () => scrollToId("ecossistema");
+
+  const ctaClass =
+    "inline-flex items-center gap-3 text-[14px] font-medium text-foreground/80 hover:text-foreground transition-colors duration-300 group";
+
+  const ctaInner = (
+    <>
+      <span
+        className="relative inline-flex items-center justify-center w-10 h-10 rounded-full"
+        style={{ background: "hsl(38 33% 70% / 0.05)" }}
+      >
+        <svg
+          aria-hidden
+          className="absolute inset-0 w-full h-full -rotate-90"
+          viewBox="0 0 40 40"
+          fill="none"
+        >
+          <motion.circle
+            cx={20}
+            cy={20}
+            r={19.5}
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+            className="stroke-primary/30 group-hover:stroke-primary/60 transition-colors duration-300"
+            initial={{ pathLength: reduce ? 1 : 0 }}
+            animate={{ pathLength: 1 }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { duration: 0.8, delay: 0.5, ease: EASE.expoOut }
+            }
+          />
+        </svg>
+        <ArrowDown className="w-4 h-4 text-primary group-hover:translate-y-0.5 transition-transform duration-300" />
+      </span>
+      Conhecer o ecossistema
+    </>
+  );
 
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[100svh] flex items-center overflow-hidden bg-background"
-      style={{ paddingTop: "clamp(100px, 12vw, 160px)", paddingBottom: "clamp(60px, 8vw, 120px)" }}
+      className="relative min-h-[100svh] flex items-end overflow-hidden bg-background"
+      style={{ paddingTop: "clamp(110px, 14vh, 170px)", paddingBottom: "clamp(72px, 8vw, 120px)" }}
     >
-      {/* ── Background ── */}
+      {/* Background */}
       <div aria-hidden className="absolute inset-0 pointer-events-none z-0">
+        {/* Malha urbana — atrás da superfície de pontos */}
+        <motion.div
+          className="absolute inset-0"
+          style={{ y: still ? 0 : gridY }}
+        >
+          <UrbanGrid className="absolute inset-0 w-full h-full" drawn={still} />
+        </motion.div>
         <div
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute top-0 right-0 w-[55vw] h-[55vw] rounded-full"
+          style={{ background: "radial-gradient(circle at 80% 20%, hsl(38 55% 50% / 0.07) 0%, transparent 60%)", filter: "blur(80px)" }}
+        />
+        <motion.div
+          className="absolute inset-0"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-            backgroundSize: "200px 200px",
+            y: still ? 0 : surfaceY,
+            opacity: still ? 0.5 : surfaceOpacity,
           }}
-        />
+        >
+          <DottedSurfaceHero className="absolute inset-0 w-full h-full" />
+        </motion.div>
         <div
-          className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] rounded-full"
-          style={{ background: "radial-gradient(circle, hsl(38 55% 55% / 0.09) 0%, transparent 65%)", filter: "blur(80px)" }}
-        />
-        <div
-          className="absolute top-1/2 right-0 -translate-y-1/2 w-[40vw] h-[40vw] rounded-full"
-          style={{ background: "radial-gradient(circle, hsl(38 45% 50% / 0.07) 0%, transparent 65%)", filter: "blur(100px)" }}
-        />
-        <div
-          className="absolute bottom-0 left-0 right-0 h-48"
+          className="absolute bottom-0 left-0 right-0 h-64"
           style={{ background: "linear-gradient(to top, hsl(0 0% 4%), transparent)" }}
         />
-        {/* Dotted wave surface 3D — camada principal de fundo */}
-        <DottedSurface className="absolute inset-0 w-full h-full opacity-70" />
-        {/* GoldParticles flutuantes por cima */}
-        <GoldParticles />
-        <div className="absolute inset-0 bg-radial-vignette opacity-70" />
+        <div className="absolute inset-0 bg-radial-vignette opacity-60" />
       </div>
 
-      {/* ── Decorative gold line top ── */}
+      {/* Eixo cotado — linha vertical estrutural */}
       <motion.div
         aria-hidden
-        initial={{ scaleY: 0, opacity: 0 }}
-        animate={{ scaleY: 1, opacity: 1 }}
-        transition={{ duration: 1.4, delay: 0.2, ease: EASE.expoOut }}
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 origin-top"
-        style={{ background: "linear-gradient(to bottom, transparent, hsl(38 33% 70% / 0.5), transparent)" }}
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 1 }}
+        transition={{ duration: 1.6, delay: 0.3, ease: EASE.expoOut }}
+        className="absolute top-0 left-[6vw] w-px h-full origin-top pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, transparent 10%, hsl(38 33% 70% / 0.12) 40%, transparent 90%)" }}
       />
 
-      <div className="container mx-auto px-6 relative z-10 max-w-5xl">
-        <div className="flex flex-col items-center text-center">
+      {/* Marcador de eixo "A" */}
+      <div
+        aria-hidden
+        className="absolute left-[6vw] -translate-x-1/2 pointer-events-none"
+        style={{ top: "clamp(88px, 12vh, 140px)" }}
+      >
+        <svg width={14} height={14} viewBox="0 0 14 14" fill="none" className="block -rotate-90">
+          <motion.circle
+            cx={7}
+            cy={7}
+            r={6.5}
+            stroke="hsl(38 33% 70% / 0.4)"
+            strokeWidth={1}
+            initial={{ pathLength: reduce ? 1 : 0 }}
+            animate={{ pathLength: 1 }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { duration: 0.8, delay: 0.4, ease: EASE.expoOut }
+            }
+          />
+        </svg>
+        <motion.span
+          className="absolute inset-0 flex items-center justify-center text-[10px] uppercase text-primary/60"
+          style={{ letterSpacing: "0.2em", paddingLeft: "0.2em" }}
+          initial={{ opacity: reduce ? 1 : 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: reduce ? 0 : 1.2, ease: EASE.expoOut }}
+        >
+          A
+        </motion.span>
+      </div>
 
-          {/* Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
+      {/* Ticks de cota — alturas do eyebrow e do CTA */}
+      {tickTops?.map((top, i) => (
+        <motion.span
+          key={i}
+          aria-hidden
+          className="absolute block h-px w-3 pointer-events-none"
+          style={{ left: "6vw", top, background: "hsl(38 33% 70% / 0.3)" }}
+          initial={{ scaleX: reduce ? 1 : 0, x: "-50%" }}
+          animate={{ scaleX: 1, x: "-50%" }}
+          transition={{
+            duration: 0.5,
+            delay: reduce ? 0 : 1.4 + i * 0.2,
+            ease: EASE.expoOut,
+          }}
+        />
+      ))}
+
+      <motion.div
+        className="container mx-auto px-6 relative z-10 max-w-5xl"
+        style={{
+          y: still ? 0 : textY,
+          opacity: still ? 1 : textOpacity,
+        }}
+      >
+        <div className="text-center mx-auto" style={{ maxWidth: "min(780px, 90vw)" }}>
+
+          {/* Eyebrow */}
+          <motion.p
+            ref={eyebrowRef}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE.expoOut }}
-            className="mb-10"
+            className="font-display text-[13px] font-semibold uppercase text-foreground tracking-[0.18em] flex items-center gap-2.5 mb-8"
           >
-            <span
-              className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium text-muted-foreground"
-              style={{
-                background: "hsl(0 0% 7% / 0.7)",
-                border: "1px solid hsl(38 33% 70% / 0.2)",
-                backdropFilter: "blur(12px)",
-                boxShadow: "0 0 24px hsl(38 33% 70% / 0.06), inset 0 1px 0 hsl(38 40% 80% / 0.08)",
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style={{ boxShadow: "0 0 6px hsl(38 33% 70% / 0.8)" }} />
-              ATom's · Sistemas que Pensam
-            </span>
-          </motion.div>
-
-          {/* Headline */}
-          <h1
-            className="font-serif text-foreground mb-7 w-full leading-[1.06] tracking-[-0.02em] text-center"
-            style={{ fontSize: "clamp(36px, 5.5vw, 80px)" }}
-          >
-            <TextSplit text="Sua operação cresceu" as="span" mode="word" stagger={0.05} className="block font-light text-foreground/90" />
-            <TextSplit text="mais rápido que sua estrutura." as="span" mode="word" stagger={0.05} delay={0.15} className="block font-light text-foreground/90" />
-            <TextSplit text="A gente resolve isso." as="span" mode="word" stagger={0.05} delay={0.3} className="block text-primary italic" />
-          </h1>
-
-          {/* Subheadline */}
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: EASE.expoOut }}
-            className="text-[15px] sm:text-[16px] text-muted-foreground/70 max-w-md leading-[1.75] mb-10 font-light text-center"
-          >
-            Sistemas que{" "}
-            <span
-              className="text-foreground/90 font-normal px-2 py-0.5"
-              style={{ border: "1px solid hsl(38 33% 70% / 0.35)", borderRadius: "3px", background: "hsl(38 33% 70% / 0.06)", whiteSpace: "nowrap" }}
-            >
-              atendem, vendem e cobram
-            </span>
-            {" "}— sem você no meio.
+            <MiniAtom size={26} />
+            André Tomaz
           </motion.p>
 
-          {/* Input */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.75, ease: EASE.expoOut }}
-            className="w-full max-w-2xl mb-5"
-            style={{
-              background: "hsl(0 0% 7% / 0.85)",
-              border: "1px solid hsl(38 33% 70% / 0.3)",
-              borderRadius: "8px",
-              backdropFilter: "blur(24px)",
-              boxShadow: "0 0 60px hsl(38 33% 70% / 0.12), 0 20px 60px hsl(0 0% 0% / 0.5), inset 0 1px 0 hsl(38 40% 80% / 0.06)",
-            }}
+          {/* Headline impressa — linhas saindo da prensa */}
+          <h1
+            className="font-serif text-foreground leading-[1.08] tracking-[-0.04em] mb-10"
+            style={{ fontSize: "clamp(2.6rem, 6.8vw, 7.5rem)", fontWeight: 700 }}
           >
-            <div className="flex items-center gap-3 px-4 py-3.5">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handlePromptSubmit(inputValue)}
-                placeholder="Qual processo ainda depende de você para funcionar?"
-                className="w-full bg-transparent text-foreground/90 placeholder:text-muted-foreground/40 text-[14px] focus:outline-none focus:ring-0 border-0 p-0 font-light tracking-wide"
-              />
-              <button
-                onClick={() => handlePromptSubmit(inputValue)}
-                disabled={isProcessing}
-                className="shrink-0 w-9 h-9 flex items-center justify-center text-primary disabled:opacity-40 transition-all duration-200 hover:scale-105"
-                style={{ background: "hsl(38 33% 70% / 0.12)", border: "1px solid hsl(38 33% 70% / 0.3)", borderRadius: "6px", boxShadow: "0 0 16px hsl(38 33% 70% / 0.12)" }}
+            <span className="block overflow-hidden pb-[0.12em]">
+              <motion.span
+                className="block"
+                style={{ transformOrigin: "50% 100%" }}
+                initial={{ y: "110%", rotate: 1.5 }}
+                animate={{ y: "0%", rotate: 0 }}
+                transition={{ duration: 1.1, delay: 0.15, ease: EASE.expoOut }}
               >
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
+                Eu projetava{" "}
+                <GlintEm reduce={reduce} underlineDelay={1.0}>
+                  cidades.
+                </GlintEm>
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-[0.12em]">
+              <motion.span
+                className="block"
+                style={{ transformOrigin: "50% 100%" }}
+                initial={{ y: "110%", rotate: 1.5 }}
+                animate={{ y: "0%", rotate: 0 }}
+                transition={{ duration: 1.1, delay: 0.32, ease: EASE.expoOut }}
+              >
+                Hoje projeto{" "}
+                <GlintEm reduce={reduce} underlineDelay={1.2}>
+                  empresas.
+                </GlintEm>
+              </motion.span>
+            </span>
+          </h1>
 
-            {(isProcessing || aiResponse) && (
-              <div className="px-4 pb-4 pt-0 font-mono text-[11px] leading-relaxed text-left" style={{ borderTop: "1px solid hsl(38 33% 70% / 0.1)" }}>
-                <div className="pt-3">
-                  {isProcessing ? (
-                    <div className="flex items-center gap-2 text-muted-foreground/70">
-                      <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                      <span>Analisando sua operação...</span>
-                    </div>
-                  ) : (
-                    <div className="flex gap-2.5 text-primary/80">
-                      <MessageSquare className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span>{aiResponse}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
+          {/* Sub-headline — must never exceed headline width */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE.expoOut }}
+            className="text-muted-foreground/80 leading-[1.75] mx-auto mb-12"
+            style={{ fontSize: "clamp(15px, 1.35vw, 18px)", maxWidth: "52ch" }}
+          >
+            Fui arquiteto. Hoje sou engenheiro de IA aplicada. Implementamos o que resolve de verdade:{" "}
+            <span className="text-foreground/85 font-normal">atendimento com IA, criação audiovisual, landing pages e aplicativos.</span>{" "}
+            Projeto rodando ou não conta.
+          </motion.p>
+
+          {/* CTA */}
+          <motion.div
+            ref={ctaRef}
+            className="flex justify-center"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.45, ease: EASE.expoOut }}
+          >
+            {still ? (
+              <button onClick={goEcossistema} className={ctaClass}>
+                {ctaInner}
+              </button>
+            ) : (
+              <MagneticButton
+                onClick={goEcossistema}
+                strength={0.3}
+                className={ctaClass}
+              >
+                {ctaInner}
+              </MagneticButton>
             )}
           </motion.div>
 
-          {/* Chips */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.95, duration: 0.7 }}
-            className="flex flex-wrap gap-2.5 justify-center mb-14"
-          >
-            <span className="text-[9px] text-muted-foreground/35 self-center mr-1 tracking-[0.2em] uppercase">Dores comuns</span>
-            {[
-              { label: "Atendimento manual", icon: <Users className="w-3 h-3" /> },
-              { label: "Leads sem follow-up", icon: <TrendingDown className="w-3 h-3" /> },
-              { label: "Cobrança no braço", icon: <Banknote className="w-3 h-3" /> },
-              { label: "Suporte sem escala", icon: <BarChart2 className="w-3 h-3" /> },
-            ].map((s) => (
-              <button
-                key={s.label}
-                onClick={() => { setInputValue(s.label); handlePromptSubmit(s.label); }}
-                className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide px-3.5 py-1.5 text-muted-foreground/60 hover:text-foreground/80 transition-all duration-250"
-                style={{ background: "hsl(0 0% 7% / 0.5)", border: "1px solid hsl(38 33% 70% / 0.15)", borderRadius: "999px", backdropFilter: "blur(8px)" }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(38 33% 70% / 0.45)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 0 16px hsl(38 33% 70% / 0.1)"; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(38 33% 70% / 0.15)"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
-              >
-                <span className="text-primary/50">{s.icon}</span>
-                <span>{s.label}</span>
-              </button>
-            ))}
-          </motion.div>
-
-          {/* Footer label */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 0.8 }} className="flex items-center gap-4">
-            <div className="h-px w-12" style={{ background: "linear-gradient(to right, transparent, hsl(38 33% 70% / 0.3))" }} />
-            <p className="text-[9px] text-muted-foreground/35 tracking-[0.25em] uppercase font-medium">ATom's · Soluções Empresariais em IA</p>
-            <div className="h-px w-12" style={{ background: "linear-gradient(to left, transparent, hsl(38 33% 70% / 0.3))" }} />
-          </motion.div>
-
         </div>
-      </div>
-
-      {/* ── Modal de vídeo imersivo ── */}
-      <VideoModal open={videoOpen} onClose={() => setVideoOpen(false)} />
+      </motion.div>
     </section>
   );
 };

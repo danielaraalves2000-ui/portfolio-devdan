@@ -1,18 +1,15 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
-import { VerticalArchitecture } from "@/components/VerticalArchitecture";
-import { ProblemSolution } from "@/components/ProblemSolution";
-import { MainSolution } from "@/components/MainSolution";
-import { Benefits } from "@/components/Benefits";
-import { ContactForm } from "@/components/ContactForm";
+import { Tese } from "@/components/Tese";
+import { Prova } from "@/components/Prova";
+import { Ecossistema } from "@/components/Ecossistema";
+import { BastidorContato } from "@/components/BastidorContato";
 import { Footer } from "@/components/Footer";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { WhatsAppPopup } from "@/components/WhatsAppPopup";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Structural technical grid lines background (Linear/Evervault style) */}
+      {/* Grid lines */}
       <div className="absolute inset-0 pointer-events-none z-0 flex justify-between px-[6vw] opacity-35">
         <div className="w-px h-full bg-primary/5" />
         <div className="w-px h-full bg-primary/5 hidden sm:block" />
@@ -22,21 +19,32 @@ const Index = () => {
 
       <div className="relative z-10">
         <Header />
+
+        {/* 1 — Hero */}
         <Hero />
-        <VerticalArchitecture />
+
         <div className="hairline" />
-        <ProblemSolution />
+
+        {/* 2 — A tese */}
+        <Tese />
+
         <div className="hairline" />
-        <MainSolution />
+
+        {/* 3 — A prova */}
+        <Prova />
+
         <div className="hairline" />
-        <Benefits />
+
+        {/* 4 — O ecossistema */}
+        <Ecossistema />
+
         <div className="hairline" />
-        <ContactForm />
+
+        {/* 5 — Bastidor + Contato */}
+        <BastidorContato />
+
         <Footer />
       </div>
-
-      <WhatsAppButton />
-      <WhatsAppPopup />
     </div>
   );
 };

@@ -6,16 +6,16 @@ import { fadeUp } from "@/lib/animations/variants";
 
 export const ProblemSolution = () => {
   const bad = [
-    "Empresas que cresceram rápido e viraram reféns da própria operação — todo processo depende de uma pessoa específica para funcionar.",
-    "Fundadores que trabalham 12h por dia mas sentem que a empresa não anda — porque estão dentro da máquina, não no comando dela.",
-    "Times sobrecarregados fazendo o que deveria ser automático — atendimento manual, follow-up no braço, cobrança por WhatsApp.",
-    "Operações que chegaram no teto — faturamento estagnado porque o modelo atual não escala sem contratar mais gente.",
+    "Você cresceu, mas a operação virou você. Todo processo depende da sua presença para funcionar.",
+    "Seu time está afogado fazendo o que deveria ser automático — atendimento no braço, cobrança manual, follow-up no WhatsApp.",
+    "Você tentou ferramenta. Tentou processo. O problema continua o mesmo: a operação não escala sem contratar mais.",
+    "Todo domingo à noite, a sensação de que segunda vai ser igual à última — apagando incêndio, sem avançar.",
   ];
   const good = [
-    "Entramos com o que você precisa agora: chatbot, automação ou landing page. E usamos isso para entender sua operação por dentro.",
-    "Mapeamos seus processos reais antes de propor qualquer stack — porque a ferramenta certa depende do problema certo.",
-    "Implantamos a arquitetura completa em camadas — começando pelo que gera ROI imediato e expandindo conforme sua operação evolui.",
-    "Você não precisa entender de tecnologia. Precisa entender de negócio — e a ATom's faz a ponte entre os dois.",
+    "Mapeamos onde a IA paga a conta antes de propor qualquer solução — gargalo real, não hipótese.",
+    "Implantamos o que funciona agora: atendimento automático, follow-up ativo, cobrança sem humano no meio.",
+    "Arquitetura em camadas — começa pelo que gera ROI imediato, expande conforme você cresce.",
+    "Em até 6 semanas, você opera com mais inteligência e menos dependência de pessoas para cada passo.",
   ];
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -32,19 +32,18 @@ export const ProblemSolution = () => {
 
       <div className="container mx-auto px-6 relative z-10">
         <Reveal>
-          <div className="section-label mb-3">O método em duas colunas</div>
+          <div className="section-label mb-3">O diagnóstico</div>
           <h2 className="font-serif text-3xl sm:text-5xl text-foreground mb-4 max-w-3xl leading-[1.05]">
-            O que <em className="text-primary italic">não funciona</em>
-            <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-primary/40 bg-background text-primary font-serif text-[11px] font-bold tracking-widest shadow-[0_0_16px_hsl(var(--primary)/0.25)] align-middle mx-1">VS</span>
-            <span className="sm:hidden text-primary mx-1">-</span> o que fazemos diferente
+            O problema não é{" "}
+            <em className="text-primary italic">falta de ferramenta.</em>
           </h2>
           <p className="text-[15px] text-muted-foreground max-w-2xl leading-relaxed mb-10">
-            Antes de te vender qualquer coisa, deixa a gente mostrar onde o seu dinheiro costuma virar fumaça.
+            É que a ferramenta certa foi comprada para o problema errado. E agora você tem mais sistema, mais custo e menos clareza do que antes.
           </p>
         </Reveal>
         <div className="grid md:grid-cols-2 gap-px bg-border rounded-sm overflow-hidden glass">
           <Reveal direction="right" as="div" className="p-8 bg-card/60">
-            <h3 className="section-label mb-5 text-destructive/70">Quem chega pra gente</h3>
+            <h3 className="section-label mb-5 text-destructive/70">Como está hoje</h3>
             <StaggerGroup stagger={0.07} className="space-y-3">
               {bad.map((t) => (
                 <motion.li
@@ -60,7 +59,7 @@ export const ProblemSolution = () => {
           </Reveal>
 
           <Reveal direction="left" as="div" className="p-8 bg-card/40">
-            <h3 className="section-label mb-5 text-primary">Como a ATom's entra e transforma</h3>
+            <h3 className="section-label mb-5 text-primary">Como fica depois</h3>
             <StaggerGroup stagger={0.07} delayChildren={0.2} className="space-y-3">
               {good.map((t) => (
                 <motion.li
